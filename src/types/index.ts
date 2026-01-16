@@ -68,6 +68,7 @@ export interface GeneratorSettings {
   ditheringStrength: number
   colorLimit: number
   preserveAspectRatio: boolean
+  removeBackground: boolean  // 移除背景/透明区域
 }
 
 // 画板工具类型

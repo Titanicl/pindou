@@ -94,8 +94,20 @@
       </div>
     </div>
     
-    <!-- 抖动设置 -->
+    <!-- 高级设置 -->
     <div class="setting-group">
+      <div class="setting-option">
+        <label class="option-label">
+          移除背景
+          <span class="option-hint">自动移除透明区域和纯色背景</span>
+        </label>
+        <div
+          class="toggle"
+          :class="{ active: settings.removeBackground }"
+          @click="toggleRemoveBackground"
+        ></div>
+      </div>
+      
       <div class="setting-option">
         <label class="option-label">
           启用抖动
@@ -224,6 +236,13 @@ function getColorCount(brand: BeadBrand): number {
     return getColorsByBrand(brand, props.settings.mardColorSet).length
   }
   return getColorsByBrand(brand).length
+}
+
+function toggleRemoveBackground() {
+  emit('update:settings', {
+    ...props.settings,
+    removeBackground: !props.settings.removeBackground
+  })
 }
 
 function toggleDithering() {

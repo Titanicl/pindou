@@ -189,7 +189,8 @@ const settings = ref<GeneratorSettings>({
   enableDithering: false,
   ditheringStrength: 0.7,
   colorLimit: 0,
-  preserveAspectRatio: true
+  preserveAspectRatio: true,
+  removeBackground: true  // 默认开启移除背景
 })
 
 // 当前色卡

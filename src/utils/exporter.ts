@@ -15,11 +15,17 @@ export function exportToPNG(pattern: PatternData, scale: number = 20): Promise<B
     canvas.width = width
     canvas.height = height
     
-    // 绘制白色背景
-    ctx.fillStyle = '#FFFFFF'
-    ctx.fillRect(0, 0, width, height)
+    // 绘制透明背景（棋盘格）
+    const checkSize = Math.max(4, scale / 2)
+    for (let cy = 0; cy < height; cy += checkSize) {
+      for (let cx = 0; cx < width; cx += checkSize) {
+        const isLight = ((Math.floor(cx / checkSize) + Math.floor(cy / checkSize)) % 2) === 0
+        ctx.fillStyle = isLight ? '#F8F8F8' : '#E8E8E8'
+        ctx.fillRect(cx, cy, checkSize, checkSize)
+      }
+    }
     
-    // 绘制像素
+    // 绘制像素（只绘制有颜色的像素）
     for (let y = 0; y < pattern.height; y++) {
       for (let x = 0; x < pattern.width; x++) {
         const pixel = pattern.pixels[y]?.[x]
@@ -30,22 +36,17 @@ export function exportToPNG(pattern: PatternData, scale: number = 20): Promise<B
       }
     }
     
-    // 绘制网格线
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)'
+    // 只在有颜色的像素周围绘制网格线
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)'
     ctx.lineWidth = 1
     
-    for (let x = 0; x <= pattern.width; x++) {
-      ctx.beginPath()
-      ctx.moveTo(x * scale + 0.5, 0)
-      ctx.lineTo(x * scale + 0.5, height)
-      ctx.stroke()
-    }
-    
-    for (let y = 0; y <= pattern.height; y++) {
-      ctx.beginPath()
-      ctx.moveTo(0, y * scale + 0.5)
-      ctx.lineTo(width, y * scale + 0.5)
-      ctx.stroke()
+    for (let y = 0; y < pattern.height; y++) {
+      for (let x = 0; x < pattern.width; x++) {
+        const pixel = pattern.pixels[y]?.[x]
+        if (pixel?.mappedColor) {
+          ctx.strokeRect(x * scale + 0.5, y * scale + 0.5, scale - 1, scale - 1)
+        }
+      }
     }
     
     canvas.toBlob(blob => {
@@ -115,7 +116,27 @@ export function exportToPrintSheet(
       colorLabels.set(stat.color.id, stat.color.id)
     })
     
-    // 绘制像素
+    // 绘制透明区域的背景（浅灰色棋盘格）
+    const checkSize = Math.max(4, cellSize / 4)
+    for (let y = 0; y < pattern.height; y++) {
+      for (let x = 0; x < pattern.width; x++) {
+        const pixel = pattern.pixels[y]?.[x]
+        if (!pixel?.mappedColor) {
+          // 透明像素绘制棋盘格
+          const px = offsetX + x * cellSize
+          const py = offsetY + y * cellSize
+          for (let cy = 0; cy < cellSize; cy += checkSize) {
+            for (let cx = 0; cx < cellSize; cx += checkSize) {
+              const isLight = ((Math.floor(cx / checkSize) + Math.floor(cy / checkSize)) % 2) === 0
+              ctx.fillStyle = isLight ? '#F5F5F5' : '#E8E8E8'
+              ctx.fillRect(px + cx, py + cy, checkSize, checkSize)
+            }
+          }
+        }
+      }
+    }
+    
+    // 绘制有颜色的像素
     for (let y = 0; y < pattern.height; y++) {
       for (let x = 0; x < pattern.width; x++) {
         const pixel = pattern.pixels[y]?.[x]

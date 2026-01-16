@@ -195,6 +195,17 @@ function renderPattern() {
   mainCanvas.value.width = width * zoom.value
   mainCanvas.value.height = height * zoom.value
   
+  // 绘制透明背景（棋盘格）
+  const checkSize = Math.max(4, zoom.value / 2)
+  for (let y = 0; y < height * zoom.value; y += checkSize) {
+    for (let x = 0; x < width * zoom.value; x += checkSize) {
+      const isLight = ((Math.floor(x / checkSize) + Math.floor(y / checkSize)) % 2) === 0
+      ctx.fillStyle = isLight ? '#F5F5F5' : '#E0E0E0'
+      ctx.fillRect(x, y, checkSize, checkSize)
+    }
+  }
+  
+  // 绘制有颜色的像素
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const pixel = localPixels.value[y]?.[x]
@@ -202,6 +213,7 @@ function renderPattern() {
         ctx.fillStyle = rgbToHex(pixel.mappedColor.rgb)
         ctx.fillRect(x * zoom.value, y * zoom.value, zoom.value, zoom.value)
       }
+      // 透明像素不绘制，显示棋盘格背景
     }
   }
   
